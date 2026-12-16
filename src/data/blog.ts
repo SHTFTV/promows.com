@@ -4,12 +4,17 @@ export interface BlogPost {
   excerpt: string;
   /** Paragraphs of body copy (plain text, one per array item). */
   body: string[];
+  articleHtml?: string;
+  image?: string;
   author: string;
   publishedAt: string; // ISO date
   updatedAt: string; // ISO date
   tags: string[];
   readMinutes: number;
 }
+
+// Only reviewed imports from the private Drive collection are included in the build.
+export const journal = Object.values(import.meta.glob<BlogPost>("./journal/*.json", { eager: true, import: "default" }));
 
 export const posts: BlogPost[] = [
   {

@@ -35,7 +35,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: p.excerpt },
         { property: "og:type", content: "article" },
         { property: "og:url", content: `${SITE_URL}${path}` },
-        { property: "og:image", content: OG_IMAGE_URL },
+        { property: "og:image", content: p.image ? SITE_URL + p.image : OG_IMAGE_URL },
         { property: "og:locale", content: site.locale },
         { property: "article:published_time", content: p.publishedAt },
         { property: "article:modified_time", content: p.updatedAt },
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: p.title },
         { name: "twitter:description", content: p.excerpt },
-        { name: "twitter:image", content: OG_IMAGE_URL },
+        { name: "twitter:image", content: p.image ? SITE_URL + p.image : OG_IMAGE_URL },
       ],
       links: seoLinks(path),
       scripts: [
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/blog/$slug")({
             "@type": "BlogPosting",
             headline: p.title,
             description: p.excerpt,
-            image: OG_IMAGE_URL,
+            image: p.image ? SITE_URL + p.image : OG_IMAGE_URL,
             datePublished: p.publishedAt,
             dateModified: p.updatedAt,
             author: { "@type": "Organization", name: p.author, url: SITE_URL },
@@ -137,7 +137,7 @@ function BlogPostPage() {
 
         <div className="mx-auto max-w-3xl px-4 py-14">
           <div className="prose prose-lg max-w-none">
-            {post.body.map((para: string, i: number) => (
+            {post.articleHtml ? <div className="journal-copy space-y-5 overflow-x-auto [&_h2]:text-2xl [&_h2]:font-bold [&_h3]:text-xl [&_h3]:font-semibold [&_a]:underline [&_img]:w-full [&_img]:rounded-xl [&_td]:p-3 [&_th]:p-3 [&_td]:border [&_th]:border [&_ul]:list-disc [&_ul]:pl-6" dangerouslySetInnerHTML={{ __html: post.articleHtml }} /> : post.body.map((para: string, i: number) => (
               <p key={i} className="mb-5 text-lg leading-relaxed text-foreground">{para}</p>
             ))}
           </div>

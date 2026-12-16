@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { cities as staticCities, type City } from "@/data/cities";
-import { posts as staticPosts, type BlogPost } from "@/data/blog";
+import { posts as staticPosts, journal, type BlogPost } from "@/data/blog";
 
 // Row shapes (DB → app DTO)
 interface CityRow {
@@ -93,16 +93,22 @@ export const getPublishedCity = createServerFn({ method: "GET" })
     return list.find((c) => c.slug === data.slug) ?? null;
   });
 
-export const getPublishedPosts = createServerFn({ method: "GET" }).handler(async () => {
+async function publishedPosts(): Promise<BlogPost[]> {
   const rows = await fetchPostsFromDb();
-  return rows && rows.length > 0 ? rows : staticPosts;
+  const legacy = rows?.length ? rows : staticPosts;
+  const entries = new Map(legacy.map(p => [p.slug, p] as const));
+  for (const post of journal) entries.set(post.slug, post);
+  return [...entries.values()].sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
+}
+
+export const getPublishedPosts = createServerFn({ method: "GET" }).handler(async () => {
+  return publishedPosts();
 });
 
 export const getPublishedPost = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    const rows = await fetchPostsFromDb();
-    const list = rows && rows.length > 0 ? rows : staticPosts;
+    const list = await publishedPosts();
     const post = list.find((p) => p.slug === data.slug) ?? null;
     const related = post
       ? list.filter((p) => p.slug !== post.slug).slice(0, 3)
