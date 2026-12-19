@@ -262,6 +262,7 @@ function HomePage() {
         </div>
       </section>
 
+      <p style={{padding:"1rem 5%",lineHeight:1.6}}>For service providers · <a href="https://www.industryarmymarketing.com/contractor-marketing/?ref_site=promows.com" rel="nofollow" className="iam-contractor-guide" style={{ textDecoration: "underline", textUnderlineOffset: "3px" }}>Marketing for landscaping and lawn care contractors from Industry Army Marketing</a></p>
       <FoundingModal open={foundingOpen} onClose={() => setFoundingOpen(false)} />
     </>
   );
